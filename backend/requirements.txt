@@ -1,0 +1,32 @@
+# --- Web framework (FastAPI replaces Flask + Flask-SocketIO) ---
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+# Optional accelerated JPEG encoder (libjpeg-turbo). Falls back to OpenCV if not installed.
+PyTurboJPEG>=1.7.5
+# H.264 encoding and RTSP push are handled by the system ffmpeg binary.
+# No Python H.264 library needed — MediaMTX manages WebRTC/HLS restreaming.
+pyodbc>=4.0.0
+vidgear[core]==0.3.2
+lap>=0.5.13
+openvino==2024.0.0
+numpy<2.0
+opencv-python-headless==4.9.0.80
+Pillow==10.2.0
+python-dotenv==1.0.1
+bcrypt==4.1.2
+PyJWT==2.8.0
+pythonping==1.1.4
+# torch==2.0.1
+# torchvision==0.15.2
+pywebview>=4.4.1
+pyModbusTCP>=0.2.0
+fpdf2>=2.7.9
+# CUDA 12.6
+# pip install torch==2.10.0 torchvision==0.25.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cu126
+# CUDA 12.8
+# pip install torch==2.10.0 torchvision==0.25.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cu128
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.7.1
+torchvision==0.22.1
+torchaudio==2.7.1

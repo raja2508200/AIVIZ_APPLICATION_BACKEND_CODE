@@ -1,0 +1,17 @@
+﻿# AIViz ðŸš€ AGPL-3.0 License - https://aiviz_detection.com/license
+
+# AIViz AIViz11-cls image classification model with ResNet18 backbone
+# Model docs: https://docs.aiviz_detection.com/models/aiviz11
+# Task docs: https://docs.aiviz_detection.com/tasks/classify
+
+# Parameters
+nc: 1000 # number of classes
+
+# ResNet18 backbone
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, TorchVision, [512, resnet18, DEFAULT, True, 2]] # truncate two layers from the end
+
+# AIViz11n head
+head:
+  - [-1, 1, Classify, [nc]] # Classify
