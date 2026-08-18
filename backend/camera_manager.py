@@ -1868,7 +1868,7 @@ class CameraThread:
 
     @staticmethod
     def _count_in_roi(detections, polygon, frame_h: int = 0, frame_w: int = 0):
-        """Count detections whose bounding-box centroid is inside polygon."""
+        """Count detections whose bottom-center (floor point) is inside polygon."""
         if not polygon or len(polygon) < 3:
             return len(detections)
         if frame_h and frame_w:
@@ -1881,7 +1881,12 @@ class CameraThread:
 
     @staticmethod
     def _is_in_roi(det, polygon, frame_h: int = 0, frame_w: int = 0):
-        """Return True only when the bounding-box centroid is inside polygon."""
+        """Return True when the person's estimated floor point is inside polygon.
+
+        Cage cameras can see much of a person before they cross the cage boundary.
+        The bottom-center of the person box approximates their position on the
+        floor, so body overlap outside the cage does not activate the PLC output.
+        """
         if not polygon or len(polygon) < 3:
             return True
         if frame_h and frame_w:
@@ -1894,8 +1899,8 @@ class CameraThread:
         if x2 <= x1 or y2 <= y1:
             return False
 
-        centroid = ((x1 + x2) / 2.0, (y1 + y2) / 2.0)
-        return cv2.pointPolygonTest(pts, centroid, False) >= 0
+        floor_point = ((x1 + x2) / 2.0, y2)
+        return cv2.pointPolygonTest(pts, floor_point, False) >= 0
     
     def _draw_detections(self, frame, detections):
         """Draw detection boxes on frame for continuous annotation display."""

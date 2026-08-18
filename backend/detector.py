@@ -99,7 +99,7 @@ def detect_humans(frame, roi_polygon=None, confidence=None):
     detections = []
     annotated = frame.copy()
 
-    # Prepare ROI polygon for centroid filtering if needed
+    # Prepare ROI polygon for bottom-center (floor-point) filtering if needed
     roi_pts = None
     if roi_polygon is not None and len(roi_polygon) >= 3:
         roi_pts = np.array(roi_polygon, dtype=np.float32).reshape((-1, 1, 2))
@@ -115,8 +115,8 @@ def detect_humans(frame, roi_polygon=None, confidence=None):
             conf = float(box.conf[0])
 
             if roi_polygon is not None and len(roi_polygon) >= 3:
-                centroid = ((x1 + x2) / 2.0, (y1 + y2) / 2.0)
-                if roi_pts is not None and cv2.pointPolygonTest(roi_pts, centroid, False) < 0:
+                floor_point = ((x1 + x2) / 2.0, float(y2))
+                if roi_pts is not None and cv2.pointPolygonTest(roi_pts, floor_point, False) < 0:
                     continue
 
             detections.append({
