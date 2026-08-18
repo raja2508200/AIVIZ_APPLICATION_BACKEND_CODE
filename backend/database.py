@@ -347,6 +347,7 @@ def init_db():
                     rtsp_url                   NVARCHAR(MAX),
                     roi_polygon                NVARCHAR(MAX) DEFAULT NULL,
                     roi_zones                  NVARCHAR(MAX) DEFAULT NULL,
+                    roi_detection_point        NVARCHAR(10)  NOT NULL DEFAULT 'top',
                     detection_enabled          BIT           NOT NULL DEFAULT 1,
                     tamper_detection_enabled   BIT           NOT NULL DEFAULT 0,
                     tamper_manual_points       NVARCHAR(MAX) DEFAULT NULL,
@@ -355,6 +356,10 @@ def init_db():
                 )
             """)
 
+            cur.execute("""
+                IF COL_LENGTH('cameras', 'roi_detection_point') IS NULL
+                ALTER TABLE cameras ADD roi_detection_point NVARCHAR(10) NOT NULL DEFAULT 'top'
+            """)
             cur.execute("""
                 IF COL_LENGTH('cameras', 'tamper_detection_enabled') IS NULL
                 ALTER TABLE cameras ADD tamper_detection_enabled BIT NOT NULL DEFAULT 0
@@ -480,6 +485,8 @@ def row_to_camera(row: dict | None) -> dict | None:
     # MSSQL BIT columns return Python bool; ensure consistent bool type
     cam["detection_enabled"] = bool(cam.get("detection_enabled", True))
     cam["tamper_detection_enabled"] = bool(cam.get("tamper_detection_enabled", False))
+    point = str(cam.get("roi_detection_point") or "top").strip().lower()
+    cam["roi_detection_point"] = point if point in {"top", "center", "bottom"} else "top"
     return cam
 
 

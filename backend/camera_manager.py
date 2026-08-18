@@ -459,6 +459,9 @@ class CameraThread:
         self.bay_name: str = camera_doc.get("bay_name", "") or ""
 
         self.roi_zones = self._load_roi_zones(camera_doc)
+        self.roi_detection_point = self._normalize_roi_detection_point(
+            camera_doc.get("roi_detection_point", Config.ROI_DETECTION_POINT)
+        )
         # print(self.roi_zones)
         self.detection_enabled = camera_doc.get("detection_enabled", True)
         self.tamper_detection_enabled = bool(
@@ -1039,6 +1042,9 @@ class CameraThread:
             self.name = camera_doc.get("name", self.camera_id)
             self.bay_name = camera_doc.get("bay_name", "") or ""
             self.roi_zones = self._load_roi_zones(camera_doc)
+            self.roi_detection_point = self._normalize_roi_detection_point(
+                camera_doc.get("roi_detection_point", self.roi_detection_point)
+            )
             self.detection_enabled = camera_doc.get("detection_enabled", True)
             self.tamper_detection_enabled = bool(
                 camera_doc.get("tamper_detection_enabled", self.tamper_detection_enabled)
@@ -1406,6 +1412,7 @@ class CameraThread:
                 "tamper_status": self._tamper.status if self._tamper is not None else {},
                 "human_count": self._human_count,
                 "roi_zones": list(self.roi_zones),
+                "roi_detection_point": self.roi_detection_point,
                 "roi_counts": dict(self._roi_counts),
                 "fps": round(self._fps, 1),
                 "restart_count": self._restart_count,
@@ -1867,30 +1874,28 @@ class CameraThread:
         return polygon
 
     @staticmethod
-    def _count_in_roi(detections, polygon, frame_h: int = 0, frame_w: int = 0):
-        """Count detections whose bottom-center (floor point) is inside polygon."""
+    def _normalize_roi_detection_point(value) -> str:
+        point = str(value or "top").strip().lower()
+        return point if point in {"top", "center", "bottom"} else "top"
+
+    def _count_in_roi(self, detections, polygon, frame_h: int = 0, frame_w: int = 0):
+        """Count detections whose configured bounding-box point is in the ROI."""
         if not polygon or len(polygon) < 3:
             return len(detections)
         if frame_h and frame_w:
             polygon = CameraThread._scale_polygon_to_frame(polygon, frame_h, frame_w)
         count = 0
         for det in detections:
-            if CameraThread._is_in_roi(det, polygon):
+            if self._is_in_roi(det, polygon):
                 count += 1
         return count
 
-    @staticmethod
-    def _is_in_roi(det, polygon, frame_h: int = 0, frame_w: int = 0):
-        """Return True when the person's estimated floor point is inside polygon.
-
-        Cage cameras can see much of a person before they cross the cage boundary.
-        The bottom-center of the person box approximates their position on the
-        floor, so body overlap outside the cage does not activate the PLC output.
-        """
+    def _is_in_roi(self, det, polygon, frame_h: int = 0, frame_w: int = 0):
+        """Test the configured top, center, or bottom box point against the ROI."""
         if not polygon or len(polygon) < 3:
             return True
         if frame_h and frame_w:
-            polygon = CameraThread._scale_polygon_to_frame(polygon, frame_h, frame_w)
+            polygon = self._scale_polygon_to_frame(polygon, frame_h, frame_w)
         pts = np.array(polygon, np.float32).reshape((-1, 1, 2))
         x1 = float(det["x1"])
         y1 = float(det["y1"])
@@ -1899,8 +1904,15 @@ class CameraThread:
         if x2 <= x1 or y2 <= y1:
             return False
 
-        floor_point = ((x1 + x2) / 2.0, y2)
-        return cv2.pointPolygonTest(pts, floor_point, False) >= 0
+        center_x = (x1 + x2) / 2.0
+        anchor_points = {
+            "top": (center_x, y1),
+            "center": (center_x, (y1 + y2) / 2.0),
+            "bottom": (center_x, y2),
+        }
+        return cv2.pointPolygonTest(
+            pts, anchor_points[self.roi_detection_point], False
+        ) >= 0
     
     def _draw_detections(self, frame, detections):
         """Draw detection boxes on frame for continuous annotation display."""
