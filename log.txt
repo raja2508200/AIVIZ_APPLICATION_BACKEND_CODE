@@ -72379,3 +72379,63 @@ INFO:     127.0.0.1:56313 - "GET /api/cameras HTTP/1.1" 200 OK
 INFO:     127.0.0.1:56313 - "GET /api/cameras HTTP/1.1" 200 OK
 INFO:     127.0.0.1:56313 - "GET /api/cameras HTTP/1.1" 200 OK
 INFO:     127.0.0.1:56313 - "GET /api/cameras HTTP/1.1" 200 OK
+
+[2026-08-18 13:30:38] HumanDetection starting
+Base directory: D:\TPSOLOR\AIVIZ_APPLICATION_BACKEND_CODE\AIVIZ_APPLICATION_BACKEND_CODE
+Bundle directory: D:\TPSOLOR\AIVIZ_APPLICATION_BACKEND_CODE\AIVIZ_APPLICATION_BACKEND_CODE
+Log file: D:\TPSOLOR\AIVIZ_APPLICATION_BACKEND_CODE\AIVIZ_APPLICATION_BACKEND_CODE\log.txt
+Backend API: bind=0.0.0.0:5002, local=http://127.0.0.1:5002/
+MJPEG stream: bind=0.0.0.0:5001, local=http://127.0.0.1:5001/
+LAN URL: http://10.10.3.58:5002/
+name 5002
+torch.cuda.is_available(): True
+torch.cuda.device_count(): 1
+GPU name: NVIDIA GeForce RTX 4060 Laptop GPU
+WARNING AIViz settings reset to default values. This may be due to a possible problem with your settings or a recent ultralytics package update. 
+View AIViz Settings with 'yolo settings' or at 'C:\Users\intec\AppData\Roaming\Ultralytics\settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.aiviz_detection.com/quickstart/#ultralytics-settings.
+[Detector] AIViz detection bundle: D:\TPSOLOR\AIVIZ_APPLICATION_BACKEND_CODE\AIVIZ_APPLICATION_BACKEND_CODE\backend\AIViz-Detection
+[CameraManager] pythonping not installed — using TCP fallback for ping
+INFO:     Started server process [31644]
+INFO:     Started server process [31644]
+INFO:     Waiting for application startup.
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:5001 (Press CTRL+C to quit)
+[DB] Created database [TP_SOLAR_HUMANDETECTION]
+[DB] Database [TP_SOLAR_HUMANDETECTION] ready
+[DB] MSSQL tables ready
+[DB] Connection pool ready (4/4 connections)
+[Auth] Default admin created: admin / admin123
+[PLC] Heartbeat monitor started - 192.168.1.5:502 register 4608=2, coil 1280=HIGH/1 interval=0.5s
+[PLC] No PLC addresses configured in camera DB; monitor not started
+[Retention] Scheduler started - retention window: 7 day(s)
+[Analytics] Backfilling detection_stats from existing detections…
+[Analytics] Backfill complete — 0 record(s) upserted
+[CameraManager] Could not silence FFmpeg log (DLL not found — expect decoder noise)
+[App] Startup complete — FastAPI ready.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:5002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:58024 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58025 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58026 - "GET / HTTP/1.1" 200 OK
+[launcher] Frontend ready - loading app window
+INFO:     127.0.0.1:54986 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56923 - "GET /runtime-config.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54986 - "GET /assets/index-CBqU4sgm.js HTTP/1.1" 200 OK
+[PLC] Cannot connect to 192.168.1.5:502[hb] for register write register=4608 value=2 err='connect error'
+[PLC] Heartbeat failed 192.168.1.5:502 count=1 (next retry in 0.8s)
+INFO:     127.0.0.1:54986 - "GET /assets/logowbg-CaQb48xB.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56923 - "GET /assets/tpsolar-5r9P9VLF.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62777 - "GET /vite.svg HTTP/1.1" 200 OK
+[PLC] Cannot connect to 192.168.1.5:502[hb] for register write register=4608 value=2 err='connect error'
+[Retention] Purging detections older than 7 day(s) (cutoff: 2026-08-11 08:01:07 UTC)
+[Retention] Deleted 0 detection record(s) from DB
+[Retention] Purge complete - next run in 24 hours
+INFO:     127.0.0.1:54946 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54946 - "GET /assets/tata-YW6aHSaD.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50220 - "GET /api/reports?from_date=2026-08-18&to_date=2026-08-18&limit=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63158 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63158 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63158 - "GET /api/cameras HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63158 - "GET /api/cameras HTTP/1.1" 200 OK

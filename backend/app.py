@@ -346,6 +346,9 @@ async def add_camera(request: Request, _: dict = Depends(require_admin)):
 
     camera_id = data.get("camera_id") or str(uuid.uuid4())[:8]
     rtsp_url = _build_rtsp_url(data)
+    roi_detection_point = str(data.get("roi_detection_point", Config.ROI_DETECTION_POINT)).strip().lower()
+    if roi_detection_point not in {"top", "center", "bottom"}:
+        raise HTTPException(400, "ROI detection point must be top, center, or bottom")
 
     cam_doc = {
         "camera_id": camera_id,
@@ -365,6 +368,7 @@ async def add_camera(request: Request, _: dict = Depends(require_admin)):
         "tamper_alert_address": data.get("tamper_alert_address", ""),
         "rtsp_url": rtsp_url,
         "roi_polygon": data.get("roi_polygon", None),
+        "roi_detection_point": roi_detection_point,
         "detection_enabled": data.get("detection_enabled", True),
         "tamper_detection_enabled": data.get("tamper_detection_enabled", Config.TAMPER_DETECTION_ENABLED),
         "tamper_manual_points": {},
@@ -393,9 +397,9 @@ async def add_camera(request: Request, _: dict = Depends(require_admin)):
                    (camera_id, name, ip_address, port, cam_username, cam_password,
                     stream, camera_type, camera_model, bay_name, plc_address,
                     hd_alert_address, alarm_alert_address, camera_disconnection_alert, tamper_alert_address, rtsp_url,
-                    roi_polygon, detection_enabled, tamper_detection_enabled,
-                    tamper_manual_points, tamper_settings)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                     roi_polygon, roi_detection_point, detection_enabled, tamper_detection_enabled,
+                     tamper_manual_points, tamper_settings)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                 (
                     cam_doc["camera_id"], cam_doc["name"], cam_doc["ip_address"],
                     cam_doc["port"], cam_doc["cam_username"], cam_doc["cam_password"],
@@ -405,6 +409,7 @@ async def add_camera(request: Request, _: dict = Depends(require_admin)):
                     cam_doc["tamper_alert_address"],
                     cam_doc["rtsp_url"],
                     json.dumps(cam_doc["roi_polygon"]) if cam_doc["roi_polygon"] else None,
+                    cam_doc["roi_detection_point"],
                     1 if cam_doc["detection_enabled"] else 0,
                     1 if cam_doc["tamper_detection_enabled"] else 0,
                     None,
@@ -450,6 +455,11 @@ async def get_camera(camera_id: str, _: dict = Depends(require_admin)):
 @app.put("/api/cameras/{camera_id}")
 async def update_camera(camera_id: str, request: Request, _: dict = Depends(require_admin)):
     data = await get_json(request)
+    if "roi_detection_point" in data:
+        point = str(data["roi_detection_point"]).strip().lower()
+        if point not in {"top", "center", "bottom"}:
+            raise HTTPException(400, "ROI detection point must be top, center, or bottom")
+        data["roi_detection_point"] = point
     ctx = get_db()
     if ctx is None:
         raise db_error()
@@ -466,7 +476,7 @@ async def update_camera(camera_id: str, request: Request, _: dict = Depends(requ
                   "camera_type", "camera_model", "bay_name", "plc_address",
                   "hd_alert_address", "alarm_alert_address", "camera_disconnection_alert",
                   "tamper_alert_address", "detection_enabled",
-                  "tamper_detection_enabled"]:
+                  "tamper_detection_enabled", "roi_detection_point"]:
         if field in data:
             sets.append(f"{field} = %s")
             vals.append(data[field])

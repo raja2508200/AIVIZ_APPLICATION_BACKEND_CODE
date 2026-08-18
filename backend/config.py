@@ -32,6 +32,15 @@ def _required_int_env(name: str) -> int:
     return int(value)
 
 
+def _roi_detection_point_env() -> str:
+    value = os.getenv("ROI_DETECTION_POINT", "top").strip().lower()
+    if value == "botom":
+        value = "bottom"
+    if value not in {"top", "center", "bottom"}:
+        raise RuntimeError("ROI_DETECTION_POINT must be top, center, or bottom")
+    return value
+
+
 def get_base_dir() -> str:
     """Return base directory for bundled assets."""
 
@@ -75,6 +84,7 @@ class Config:
     AIVIZ_MODEL          = _resolve_model_path(os.getenv("AIVIZ_MODEL"), "aiviz11m.pt")
     HUMAN_DETECTION_CONFIDENCE = float(os.getenv("HUMAN_DETECTION_CONFIDENCE", "0.4"))
     HUMAN_IOU_THRESHOLD      = float(os.getenv("HUMAN_IOU_THRESHOLD", "0.45"))
+    ROI_DETECTION_POINT      = _roi_detection_point_env()
     
 
     DETECTION_INTERVAL   = float(os.getenv("DETECTION_INTERVAL", "0.5"))  # min seconds between detection submissions per camera
